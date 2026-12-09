@@ -1619,27 +1619,78 @@ h1,h2,h3,h4,.page-title,.section-title,.lesson-content h3{letter-spacing:-.022em
 /* ===== nav: slim custom scroll indicator, hidden until the menu is hovered ===== */
 .sidebar .nav-row{scrollbar-width:none !important;-ms-overflow-style:none !important;}
 .sidebar .nav-row::-webkit-scrollbar{display:none !important;width:0 !important;height:0 !important;}
-.sidebar .nav-scrollbar{
-  position:absolute;left:18px;right:18px;bottom:4px;height:3px;border-radius:999px;
-  background:rgba(255,255,255,.10);
+.nav-scrollbar{
+  position:fixed;left:18px;right:18px;bottom:4px;height:3px;border-radius:999px;
+  background:rgba(255,255,255,.12);
   opacity:0;visibility:hidden;pointer-events:none;
   transition:opacity .22s ease,visibility .22s ease,height .18s ease;
-  z-index:25;
+  z-index:330;touch-action:none;user-select:none;-webkit-user-select:none;
 }
-.sidebar .nav-scrollbar::after{
+.nav-scrollbar::after{
   content:"";display:block;height:100%;width:var(--thumb-w,34%);border-radius:999px;
   background:linear-gradient(90deg,rgba(255,255,255,.45) 0%,rgba(255,255,255,.90) 55%,#FFFFFF 100%);
   box-shadow:0 0 10px rgba(255,255,255,.28);
   transform:translateX(var(--thumb-x,0));
   transition:transform .09s linear;
 }
-.sidebar.has-xscroll:hover .nav-scrollbar,
-.sidebar.has-xscroll.is-nav-scrolling .nav-scrollbar{opacity:1;visibility:visible;height:4px;}
+.nav-scrollbar.show{opacity:1;visibility:visible;height:5px;pointer-events:auto;cursor:grab;}
+.nav-scrollbar.show:active{height:7px;cursor:grabbing;}
+.nav-scrollbar.show:active::after{box-shadow:0 0 14px rgba(255,255,255,.55);}
+body.nav-hidden .nav-scrollbar{opacity:0 !important;visibility:hidden !important;pointer-events:none !important;}
+.sidebar{scrollbar-width:none !important;}
+.sidebar::-webkit-scrollbar{display:none !important;width:0 !important;height:0 !important;}
 @media (max-width:1439px){
   .sidebar .nav-row{overflow-x:auto !important;overflow-y:hidden !important;flex-wrap:nowrap !important;-webkit-overflow-scrolling:touch;}
   .nav-group{position:static;}
   .nav-group.open .nav-dropdown{position:fixed;min-width:240px;max-width:calc(100vw - 20px);}
 }
+
+/* ===== nav bar: hide / show with one click ===== */
+.sidebar{transition:transform .3s ease,opacity .25s ease,background .25s ease,box-shadow .25s ease !important;}
+.nav-hide-btn{
+  flex:0 0 auto;width:34px;height:34px;margin:0 0 0 6px;padding:0;border-radius:10px;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+  color:rgba(255,255,255,.85);
+  transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+.nav-hide-btn:hover{background:rgba(255,255,255,.20);color:#fff;transform:translateY(-1px);}
+.nav-hide-btn:focus-visible{outline:2px solid #8FE3B8;outline-offset:2px;}
+body.nav-hidden .sidebar,
+body.nav-hidden .sidebar.collapsed{
+  transform:translateY(calc(-100% - 80px)) !important;
+  opacity:0;pointer-events:none;
+}
+.nav-restore-btn{
+  position:fixed;top:54px;right:18px;z-index:420;
+  display:none;align-items:center;gap:7px;height:36px;padding:0 15px 0 11px;
+  border-radius:999px;cursor:pointer;
+  background:rgba(18,73,59,.92);color:#fff;border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 8px 22px rgba(6,38,30,.28);
+  font-size:12.5px;font-weight:600;letter-spacing:.01em;
+}
+.nav-restore-btn:hover{background:#12493B;}
+.nav-restore-btn:focus-visible{outline:2px solid #8FE3B8;outline-offset:2px;}
+body.nav-hidden .nav-restore-btn{display:inline-flex;}
+@media (max-width:600px){.nav-restore-btn{top:54px;right:10px;height:32px;padding:0 12px 0 9px;font-size:12px;}}
+
+/* ===== home page: lower sections - bigger, tighter text ===== */
+@media (min-width:721px) and (max-width:900px){
+  .md-steps{grid-template-columns:repeat(3,1fr);gap:22px;padding:38px 0 34px;}
+  .md-wrap .hx-trust{grid-template-columns:repeat(3,1fr);gap:18px;}
+}
+.md-step h3{font-size:17px;letter-spacing:-.012em;}
+.md-step p{font-size:14.5px;line-height:1.7;color:#4A5E56;}
+.md-step-num{letter-spacing:.12em;}
+.hx-trust-item strong{font-size:15px;letter-spacing:-.008em;color:#16241E;margin-bottom:6px;}
+.hx-trust-item span{font-size:14px;line-height:1.7;color:#4A5E56;}
+.hx-head h2{font-size:24px;letter-spacing:-.016em;}
+.hx-sub{font-size:14px;color:#4A5E56;}
+.hx-kicker,.hx-steps-head{letter-spacing:.13em;}
+.hx-link{font-size:14px;}
+.hx-row-title{font-size:15px;}
+.hx-steps strong{font-size:14.5px;}
+.hx-steps p{font-size:14px;color:#4A5E56;}
 
 /* ===== typography: system sans-serif everywhere (last word) ===== */
 html,body,button,input,textarea,select,
@@ -1730,8 +1781,15 @@ h1,h2,h3,h4,h5,h6,p,li,label,span,small,strong,b,em,th,td,
         <svg class="ui-icon" aria-hidden="true"><use href="#i-check"></use></svg>
         <span data-i18n="startHealthCheck">Bắt đầu kiểm tra →</span>
       </button>
+      <button type="button" class="nav-hide-btn" id="navHideBtn" onclick="toggleNavBar()" title="Ẩn thanh menu" aria-label="Ẩn thanh menu" aria-expanded="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg>
+      </button>
     </div>
   </aside>
+  <button type="button" class="nav-restore-btn" id="navRestoreBtn" onclick="toggleNavBar()" title="Hiện thanh menu" aria-label="Hiện thanh menu">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+    <span>Menu</span>
+  </button>
   <button type="button" class="sidebar-collapse-btn" id="sidebarCollapseBtn" onclick="toggleSidebarCollapse()" title="Thu gọn / Mở rộng menu" aria-label="Toggle sidebar">‹</button>
 
 
@@ -3182,6 +3240,16 @@ window.addEventListener('resize', () => {
     document.getElementById('sidebar').classList.remove('collapsed');
     document.body.classList.remove('sidebar-collapsed');
   }
+});
+function toggleNavBar(force) {
+  const hide = typeof force === 'boolean' ? force : !document.body.classList.contains('nav-hidden');
+  document.body.classList.toggle('nav-hidden', hide);
+  const hideBtn = document.getElementById('navHideBtn');
+  if (hideBtn) hideBtn.setAttribute('aria-expanded', String(!hide));
+  if (hide) document.querySelectorAll('.sidebar .nav-group.open').forEach(function (g) { g.classList.remove('open'); });
+}
+window.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && document.body.classList.contains('nav-hidden')) toggleNavBar(false);
 });
 function showModal(id) { document.getElementById(id).classList.add('show'); }
 function closeModal(id) { document.getElementById(id).classList.remove('show'); }
@@ -4783,42 +4851,163 @@ function navCaretClick(event, trigger) {
     const track = document.createElement('span');
     track.className = 'nav-scrollbar';
     track.setAttribute('aria-hidden', 'true');
-    bar.appendChild(track);
+    document.body.appendChild(track);
+    let trackHovered = false;
 
-    function syncBar() {
-      const max = row.scrollWidth - row.clientWidth;
-      if (max < 8) {
-        bar.classList.remove('has-xscroll');
-        return;
-      }
-      bar.classList.add('has-xscroll');
-      const trackW = track.clientWidth || row.clientWidth;
-      const thumbW = Math.max(30, Math.round(trackW * (row.clientWidth / row.scrollWidth)));
-      const thumbX = Math.round((row.scrollLeft / max) * (trackW - thumbW));
-      track.style.setProperty('--thumb-w', thumbW + 'px');
-      track.style.setProperty('--thumb-x', thumbX + 'px');
+    let thumbW = 0;
+    let dragging = false;
+    let scrollTimer = null;
+    let grabOffset = 0;
+    let lastX = 0;
+    let lastTime = 0;
+    let velocity = 0;
+    let momentumId = null;
+
+    function scroller() {
+      if (bar.scrollWidth > bar.clientWidth + 4) return bar;
+      if (row.scrollWidth > row.clientWidth + 4) return row;
+      return null;
     }
 
-    row.addEventListener('wheel', function (e) {
-      if (row.scrollWidth <= row.clientWidth + 1) return;
-      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-      row.scrollLeft += e.deltaY;
-      e.preventDefault();
-    }, { passive: false });
+    function syncBar() {
+      const el = scroller();
+      const r = bar.getBoundingClientRect();
+      track.style.left = Math.round(r.left + 18) + 'px';
+      track.style.right = Math.round(window.innerWidth - r.right + 18) + 'px';
+      track.style.bottom = Math.round(window.innerHeight - r.bottom + 4) + 'px';
+      if (!el) { bar.classList.remove('has-xscroll'); track.classList.remove('show'); return; }
+      bar.classList.add('has-xscroll');
+      const max = el.scrollWidth - el.clientWidth;
+      const trackW = track.clientWidth || 1;
+      thumbW = Math.max(32, Math.round(trackW * (el.clientWidth / el.scrollWidth)));
+      const thumbX = max > 0 ? (el.scrollLeft / max) * (trackW - thumbW) : 0;
+      track.style.setProperty('--thumb-w', thumbW + 'px');
+      track.style.setProperty('--thumb-x', Math.round(thumbX) + 'px');
+    }
 
-    let scrollTimer = null;
-    row.addEventListener('scroll', function () {
-      bar.classList.add('is-nav-scrolling');
+    function showBar(on) {
+      if (!bar.classList.contains('has-xscroll')) return;
+      track.classList.toggle('show', on || dragging || trackHovered);
+    }
+    bar.addEventListener('mouseenter', function () { showBar(true); });
+    bar.addEventListener('mouseleave', function () { if (!dragging) showBar(false); });
+    track.addEventListener('mouseenter', function () { trackHovered = true; });
+    track.addEventListener('mouseleave', function () { trackHovered = false; if (!dragging) showBar(false); });
+
+    function scrollToX(clientX) {
+      const el = scroller();
+      if (!el) return;
+      const rect = track.getBoundingClientRect();
+      const span = rect.width - thumbW;
+      const max = el.scrollWidth - el.clientWidth;
+      if (span <= 0 || max <= 0) return;
+      const p = Math.min(1, Math.max(0, (clientX - rect.left - thumbW / 2) / span));
+      el.scrollLeft = p * max;
+      syncBar();
+    }
+
+    function stopMomentum() {
+      if (momentumId) { cancelAnimationFrame(momentumId); momentumId = null; }
+    }
+
+    function currentThumbX() {
+      const el = scroller();
+      if (!el) return 0;
+      const max = el.scrollWidth - el.clientWidth;
+      const span = track.clientWidth - thumbW;
+      return max > 0 && span > 0 ? (el.scrollLeft / max) * span : 0;
+    }
+
+    track.addEventListener('pointerdown', function (e) {
+      const el = scroller();
+      if (!el) return;
+      stopMomentum();
+      dragging = true;
+      track.classList.add('show');
+      try { track.setPointerCapture(e.pointerId); } catch (err) {}
+      const rect = track.getBoundingClientRect();
+      const tx = currentThumbX();
+      const onThumb = e.clientX >= rect.left + tx && e.clientX <= rect.left + tx + thumbW;
+      grabOffset = onThumb ? e.clientX - (rect.left + tx) : thumbW / 2;
+      if (!onThumb) scrollToX(e.clientX);
+      lastX = e.clientX;
+      lastTime = performance.now();
+      velocity = 0;
+      e.preventDefault();
+    });
+
+    track.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      const el = scroller();
+      if (!el) return;
+      const rect = track.getBoundingClientRect();
+      const span = rect.width - thumbW;
+      const max = el.scrollWidth - el.clientWidth;
+      if (span <= 0 || max <= 0) return;
+      const p = Math.min(1, Math.max(0, (e.clientX - rect.left - grabOffset) / span));
+      el.scrollLeft = p * max;
+      const now = performance.now();
+      const dt = now - lastTime;
+      if (dt > 0) velocity = ((e.clientX - lastX) / dt) * 16;
+      lastX = e.clientX;
+      lastTime = now;
+      syncBar();
+      e.preventDefault();
+    });
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      try { if (e && e.pointerId != null) track.releasePointerCapture(e.pointerId); } catch (err) {}
+      const el = scroller();
+      const span = track.clientWidth - thumbW;
+      const max = el ? el.scrollWidth - el.clientWidth : 0;
+      let v = velocity;
+      if (el && span > 0 && max > 0 && Math.abs(v) > 0.8) {
+        const factor = max / span;
+        momentumId = requestAnimationFrame(function step() {
+          v *= 0.93;
+          if (Math.abs(v) < 0.5) { momentumId = null; batchHide(); return; }
+          el.scrollLeft = Math.max(0, Math.min(max, el.scrollLeft + v * factor));
+          syncBar();
+          if ((el.scrollLeft <= 0 || el.scrollLeft >= max) && Math.abs(v) < 2.5) {
+            momentumId = null; batchHide(); return;
+          }
+          momentumId = requestAnimationFrame(step);
+        });
+      } else {
+        batchHide();
+      }
+    }
+    function batchHide() {
       clearTimeout(scrollTimer);
-      scrollTimer = setTimeout(function () { bar.classList.remove('is-nav-scrolling'); }, 1200);
+      scrollTimer = setTimeout(function () { showBar(false); }, 900);
+    }
+    track.addEventListener('pointerup', endDrag);
+    track.addEventListener('pointercancel', endDrag);
+
+    function onNavScroll() {
+      if (!dragging) { showBar(true); batchHide(); }
       const open = document.querySelector('.sidebar .nav-group.open');
       if (open && open._navDrop) positionNavDropdown(open, open._navDrop);
       syncBar();
-    }, { passive: true });
+    }
+    row.addEventListener('scroll', onNavScroll, { passive: true });
+    bar.addEventListener('scroll', onNavScroll, { passive: true });
+
+    bar.addEventListener('wheel', function (e) {
+      const el = scroller();
+      if (!el) return;
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      el.scrollLeft += e.deltaY;
+      e.preventDefault();
+    }, { passive: false });
 
     window.addEventListener('resize', syncBar);
     window.addEventListener('load', syncBar);
-    if (window.ResizeObserver) new ResizeObserver(syncBar).observe(row);
+    if (window.ResizeObserver) {
+      new ResizeObserver(syncBar).observe(row);
+      new ResizeObserver(syncBar).observe(bar);
+    }
     setTimeout(syncBar, 120);
   });
 })();
